@@ -107,7 +107,11 @@ def _read_table(base: Path):
     """Read <base>.parquet if present, else <base>.csv (CANDOR v1.1 ships both)."""
     pq, csv = base.with_suffix(".parquet"), base.with_suffix(".csv")
     if pq.exists():
-        return pd.read_parquet(pq)
+        try:
+            return pd.read_parquet(pq)
+        except ImportError:                       # no pyarrow/fastparquet: use the CSV copy
+            if not csv.exists():
+                raise
     if csv.exists():
         return pd.read_csv(csv, keep_default_na=False, na_values=[""])
     return None
